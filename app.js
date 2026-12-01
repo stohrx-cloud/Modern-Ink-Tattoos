@@ -1,0 +1,244 @@
+/* Modern Ink Tattoos — sample redesign by STOHRX */
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  /* ---------- fit the wordmark to the width ---------- */
+  function fitAll() {
+    $$('[data-fit]').forEach((el) => {
+      const box = el.parentElement;
+      const cs = getComputedStyle(box);
+      const avail = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      el.style.fontSize = '100px';
+      const w = el.offsetWidth;
+      const scale = parseFloat(el.dataset.fitScale || '1');
+      if (w > 0) el.style.fontSize = (100 * avail * 0.985 / w) * scale + 'px';
+    });
+  }
+  fitAll();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
+  let rz; addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(fitAll); });
+
+  /* ---------- the frame inside the name: a new piece every few seconds ---------- */
+  const slot = document.getElementById('slot');
+  const SLOT = ['zamartattoos_005', 'ice_liao_005', 'mtio_tattoo_011', 'miacustomink_003', 'ice_liao_028', 'crickink_002', 'cieltattoos_034', 'zamartattoos_001'];
+  if (slot && !reduce) {
+    const imgs = [slot.querySelector('img')];
+    SLOT.slice(1).forEach((n) => { const im = new Image(); im.src = `img/${n}.webp`; im.alt = ''; im.width = 960; im.height = 1200; slot.appendChild(im); imgs.push(im); });
+    let k = 0;
+    setInterval(() => {
+      if (document.hidden) return;
+      imgs[k].classList.remove('is-on');
+      k = (k + 1) % imgs.length;
+      imgs[k].classList.add('is-on');
+    }, 2200);
+  }
+
+  /* ---------- hero entrance ---------- */
+  const hero = $('.hero');
+  requestAnimationFrame(() => requestAnimationFrame(() => hero.classList.add('is-in')));
+
+  /* ---------- scroll: heavy wordmark, drifting reel, sticky bar ---------- */
+  const heroName = $('.hero__name .fit');
+  const footName = $('.foot__mark .fit');
+  const reelVid = $('.reel__video');
+  const reel = $('.reel');
+  const bar = $('#bar');
+  const foot = $('.foot');
+  let ticking = false;
+  function onScroll() {
+    ticking = false;
+    const y = scrollY, vh = innerHeight;
+    bar.classList.toggle('is-on', y > hero.offsetHeight * 0.85);
+    if (reduce) return;
+    const p = Math.min(1, Math.max(0, y / (hero.offsetHeight || vh)));
+    heroName.style.transform = `translateY(${p * 14}%) scale(${1 - p * 0.07})`;
+    const r = reel.getBoundingClientRect();
+    const rp = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
+    reelVid.style.transform = `scale(${1.12 - rp * 0.1}) translateY(${(rp - 0.5) * -4}%)`;
+    const f = foot.getBoundingClientRect();
+    const fp = Math.min(1, Math.max(0, (vh - f.top) / vh));
+    footName.style.transform = `translateY(${(1 - fp) * 18}%) scale(${0.94 + fp * 0.06})`;
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  onScroll();
+
+  /* section highlight in the bar */
+  const barLinks = $$('.bar__links a');
+  const spy = new IntersectionObserver((es) => {
+    es.forEach((e) => {
+      if (!e.isIntersecting) return;
+      barLinks.forEach((a) => a.classList.toggle('is-here', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  ['artists', 'work', 'services', 'visit'].forEach((id) => { const s = document.getElementById(id); if (s) spy.observe(s); });
+
+  /* ---------- reveal ---------- */
+  const io = new IntersectionObserver((es) => {
+    es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
+  }, { rootMargin: '0px 0px -6% 0px', threshold: 0 });
+  $$('.reveal').forEach((el) => io.observe(el));
+
+  /* ---------- artists: the live thing ---------- */
+  const STYLE = { realism: 'Realism', bng: 'Black and grey', fine: 'Fine line', illus: 'Illustrative', pets: 'Pet portraits', colour: 'Colour' };
+  const ARTISTS = [
+    { name: 'Ice Liao', page: 'ice_liao', styles: ['realism', 'bng', 'pets'], work: [
+      ['ice_liao_005', 'Owl', ['realism', 'bng']], ['ice_liao_028', 'Pet portrait', ['pets', 'realism']],
+      ['ice_liao_022', 'Lion', ['realism', 'bng']], ['ice_liao_014', 'Husky', ['pets', 'bng']], ['ice_liao_055', 'Skull', ['bng']] ] },
+    { name: 'Mia', page: 'miacustomink', styles: ['fine', 'illus', 'bng'], work: [
+      ['miacustomink_002', 'Butterfly and blossom', ['fine']], ['miacustomink_003', 'Plague doctor', ['illus', 'bng']],
+      ['miacustomink_037', 'Floral spine piece', ['fine']], ['miacustomink_013', 'Floral sleeve', ['fine', 'bng']] ] },
+    { name: 'Zamar', page: 'zamartattoos', styles: ['realism', 'bng'], work: [
+      ['zamartattoos_005', 'Tiger', ['realism', 'bng']], ['zamartattoos_001', 'Oni mask', ['bng']],
+      ['zamartattoos_008', 'Clock sleeve', ['realism']], ['zamartattoos_013', 'Three monkeys', ['bng']] ] },
+    { name: 'M. Tio', page: 'mtio_tattoo', styles: ['fine', 'realism', 'illus'], work: [
+      ['mtio_tattoo_011', 'Broken statue', ['realism']], ['mtio_tattoo_004', 'Eyes', ['fine', 'realism']],
+      ['mtio_tattoo_008', 'Tall ship', ['illus']], ['mtio_tattoo_001', 'Elephant', ['realism', 'bng']] ] },
+    { name: 'Ciel', page: 'cieltattoos', styles: ['realism', 'colour', 'bng'], work: [
+      ['cieltattoos_034', 'Crane and red sun', ['colour']], ['cieltattoos_005', 'Skull and rose', ['realism', 'bng']],
+      ['cieltattoos_004', 'Lion', ['realism']], ['cieltattoos_012', 'Winter tree', ['colour']] ] },
+    { name: 'C. Rick', page: 'crickink', styles: ['bng', 'illus'], work: [
+      ['crickink_002', 'Praying Mary', ['bng']], ['crickink_007', 'Stag beetle', ['illus']], ['crickink_009', 'Anubis', ['illus', 'bng']] ] },
+    { name: 'Tania Scott', page: 'taniascotttattoo', styles: ['fine', 'illus'], work: [
+      ['taniascotttattoo_003', 'Hibiscus', ['fine']], ['taniascotttattoo_005', 'Dragon and blossom', ['illus']], ['taniascotttattoo_001', 'Sun and moon', ['illus']] ] },
+    { name: 'Shawn', page: 'inkedbyshawn', styles: ['fine'], work: [
+      ['inkedbyshawn_013', 'Vegvisir', ['fine']], ['inkedbyshawn_007', 'Butterfly', ['fine']] ] },
+  ];
+  const list = $('#names');
+  const frame = $('#preview-frame');
+  const cap = $('#preview-cap');
+  const bookBtn = $('#preview-book');
+  let style = 'all';
+  let active = 0;
+
+  function pieceFor(a) {
+    return a.work.find((w) => style === 'all' || w[2].includes(style)) || a.work[0];
+  }
+  function styleText(a) { return a.styles.map((s) => STYLE[s]).join(', '); }
+
+  list.innerHTML = ARTISTS.map((a, i) => {
+    const p = pieceFor(a);
+    return `<li class="name" data-i="${i}">
+      <div class="name__pic"><img src="img/${p[0]}.webp" width="960" height="1200" loading="lazy" alt="${p[1]} by ${a.name}"></div>
+      <button type="button" aria-describedby="st-${i}"><span>${a.name}</span><span class="styles" id="st-${i}">${styleText(a)}</span><span class="num">${a.work.length} pieces</span></button>
+      <a class="name__book" href="#book" data-artist="${a.name}" hidden>Book with ${a.name} →</a>
+    </li>`;
+  }).join('');
+  const items = $$('.name', list);
+  const phone = matchMedia('(max-width: 720px)');
+  function syncPhone() { items.forEach((li) => { $('.name__book', li).hidden = !phone.matches; }); }
+  syncPhone(); phone.addEventListener?.('change', syncPhone);
+
+  function show(i, force) {
+    if (i === active && !force) return;
+    active = i;
+    const a = ARTISTS[i];
+    const p = pieceFor(a);
+    items.forEach((li, j) => li.classList.toggle('is-active', j === i));
+    const old = $('img', frame);
+    const img = new Image();
+    img.width = 960; img.height = 1200; img.src = `img/${p[0]}.webp`; img.alt = `${p[1]} by ${a.name}`;
+    img.style.opacity = '0';
+    frame.appendChild(img);
+    const swap = () => {
+      requestAnimationFrame(() => { img.style.opacity = '1'; });
+      if (old) { old.classList.add('is-leaving'); setTimeout(() => old.remove(), 450); }
+    };
+    img.decode ? img.decode().then(swap, swap) : (img.onload = swap);
+    const label = p[2].includes(style) ? STYLE[style].toLowerCase() : p[2].map((s) => STYLE[s].toLowerCase()).join(' and ');
+    cap.textContent = `${p[1]}, ${label} by ${a.name}`;
+    bookBtn.textContent = `Book with ${a.name}`;
+    bookBtn.dataset.artist = a.name;
+  }
+  items.forEach((li, i) => {
+    const b = $('button', li);
+    b.addEventListener('mouseenter', () => show(i));
+    b.addEventListener('focus', () => show(i));
+    b.addEventListener('click', () => show(i, true));
+  });
+
+  function setStyle(s) {
+    style = s;
+    $$('.chip').forEach((c) => { const on = c.dataset.style === s; c.classList.toggle('is-on', on); c.setAttribute('aria-pressed', on); });
+    let first = -1;
+    items.forEach((li, i) => {
+      const a = ARTISTS[i];
+      const match = s === 'all' || a.styles.includes(s);
+      li.classList.toggle('is-out', !match);
+      li.classList.toggle('is-match', match && s !== 'all');
+      if (match && first < 0) first = i;
+      const p = pieceFor(a);
+      const im = $('.name__pic img', li);
+      if (!im.src.endsWith(p[0] + '.webp')) { im.src = `img/${p[0]}.webp`; im.alt = `${p[1]} by ${a.name}`; }
+    });
+    const keep = s === 'all' || ARTISTS[active].styles.includes(s);
+    show(keep ? active : first, true);
+  }
+  $$('.chip').forEach((c) => c.addEventListener('click', () => setStyle(c.dataset.style)));
+  show(0, true);
+
+  /* ---------- services poster: one open at a time ---------- */
+  const svcs = $$('.svc');
+  function animatePanel(panel, open) {
+    if (reduce || !panel.animate) { panel.hidden = !open; return; }
+    if (open) {
+      panel.hidden = false;
+      const h = panel.scrollHeight;
+      panel.animate([{ height: '0px', opacity: 0 }, { height: h + 'px', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.2,.7,.1,1)' });
+    } else {
+      const h = panel.scrollHeight;
+      const an = panel.animate([{ height: h + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 380, easing: 'cubic-bezier(.4,0,.2,1)' });
+      an.onfinish = () => { panel.hidden = true; };
+    }
+  }
+  svcs.forEach((svc) => {
+    const btn = $('button', svc);
+    const panel = $('.svc__panel', svc);
+    btn.addEventListener('click', () => {
+      const opening = !svc.classList.contains('is-open');
+      svcs.forEach((o) => {
+        if (o !== svc && o.classList.contains('is-open')) {
+          o.classList.remove('is-open'); $('button', o).setAttribute('aria-expanded', 'false'); animatePanel($('.svc__panel', o), false);
+        }
+      });
+      svc.classList.toggle('is-open', opening);
+      btn.setAttribute('aria-expanded', String(opening));
+      animatePanel(panel, opening);
+    });
+  });
+
+  /* ---------- proof: one name lit at a time ---------- */
+  const faces = $$('#faces span');
+  let fi = 0;
+  if (faces.length) {
+    faces[0].classList.add('is-lit');
+    if (!reduce) setInterval(() => { faces[fi].classList.remove('is-lit'); fi = (fi + 1) % faces.length; faces[fi].classList.add('is-lit'); }, 2000);
+  }
+
+  /* ---------- booking: prefill and compose the email ---------- */
+  const form = $('#form');
+  const fArtist = $('#f-artist');
+  const fService = $('#f-service');
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('a[href="#book"]');
+    if (!t) return;
+    if (t.dataset.artist) fArtist.value = t.dataset.artist;
+    if (t.dataset.service) fService.value = t.dataset.service;
+    if (t.dataset.artist || t.dataset.service) {
+      form.classList.remove('is-flash'); void form.offsetWidth; form.classList.add('is-flash');
+    }
+  });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!form.reportValidity()) return;
+    const d = Object.fromEntries(new FormData(form));
+    const subject = `${d.service} inquiry from ${d.name}`;
+    const body = [
+      `Name: ${d.name}`, `Email: ${d.email}`, `Looking for: ${d.service}`, `Artist: ${d.artist}`,
+      `Placement: ${d.placement || 'Not sure yet'}`, `Size: ${d.size}`, '', 'Idea:', d.idea || '(I will describe it at the consult)', '',
+      'Reference photos attached.',
+    ].join('\n');
+    location.href = `mailto:info@moderninktattoos.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  });
+})();
