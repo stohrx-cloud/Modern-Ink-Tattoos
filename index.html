@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400;500;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=1">
+<link rel="stylesheet" href="styles.css?v=2">
 <script>document.documentElement.classList.add('js')</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"TattooParlor","name":"Modern Ink Tattoos","telephone":"+1-905-990-3390","email":"info@moderninktattoos.com","url":"https://moderninktattoos.com/","address":{"@type":"PostalAddress","streetAddress":"1177 Lakeshore Road East","addressLocality":"Mississauga","addressRegion":"ON","postalCode":"L5E 1G1","addressCountry":"CA"},"sameAs":["https://www.instagram.com/moderninktattoos/"]}
@@ -26,8 +26,19 @@
     <a href="#services">Services</a>
     <a href="#visit">Visit</a>
   </nav>
+  <button class="bar__menu" id="menu-btn" type="button" aria-expanded="false" aria-controls="sheet">Menu</button>
   <a class="btn btn--accent btn--sm" href="#book">Book a consult</a>
 </header>
+
+<nav class="sheet" id="sheet" aria-label="Menu" hidden>
+  <a href="#artists">Artists</a>
+  <a href="#work">Work</a>
+  <a href="#services">Services</a>
+  <a href="#studio">Studio</a>
+  <a href="#book">Book</a>
+  <a href="#visit">Visit</a>
+  <p class="sheet__foot"><a href="tel:+19059903390">(905) 990-3390</a><a href="https://www.instagram.com/moderninktattoos/" rel="noopener">Instagram</a></p>
+</nav>
 
 <main id="top">
   <!-- Hero: the name as the monument -->
@@ -43,7 +54,7 @@
       <a href="#visit">Visit</a>
     </nav>
     <h1 class="hero__name" id="hero-title" aria-label="Modern Ink Tattoos, Mississauga">
-      <span class="fit" data-fit aria-hidden="true"><span>Modern</span><span class="slot" id="slot"><img src="img/zamartattoos_005.webp" width="960" height="1200" alt="" class="is-on"></span><span>Ink</span></span>
+      <span class="fit" data-fit aria-hidden="true"><span>Modern</span><span class="slot" id="slot"><img src="img/sm/ice_liao_005.webp" width="480" height="600" alt="" class="is-on"></span><span>Ink</span></span>
     </h1>
     <p class="hero__corner hero__corner--bl">1177 Lakeshore Rd E, Mississauga</p>
     <p class="hero__corner hero__corner--br">
@@ -51,7 +62,10 @@
       <a href="tel:+19059903390">(905) 990-3390</a>
     </p>
     <figure class="hero__phone-pic">
-      <img src="img/zamartattoos_005.webp" width="960" height="1200" alt="Black and grey tiger tattoo by Zamar">
+      <picture>
+        <source media="(min-width: 721px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+        <img src="img/zamartattoos_005.webp" srcset="img/sm/zamartattoos_005.webp 480w, img/zamartattoos_005.webp 960w" sizes="calc(100vw - 32px)" width="960" height="1200" fetchpriority="high" alt="Black and grey tiger tattoo by Zamar">
+      </picture>
     </figure>
   </section>
 
@@ -59,7 +73,8 @@
   <section class="reel" aria-labelledby="reel-title">
     <h2 class="sr-only" id="reel-title">In the studio</h2>
     <div class="reel__frame">
-      <video class="reel__video" autoplay muted loop playsinline preload="metadata" poster="media/tattooing-poster.webp" aria-label="An artist tattooing a client's hand, filmed close up">
+      <video class="reel__video" muted loop playsinline preload="none" poster="media/tattooing-poster.webp" aria-label="An artist tattooing a client's hand, filmed close up">
+        <source src="media/tattooing-sm.mp4" type="video/mp4" media="(max-width: 900px)">
         <source src="media/tattooing.mp4" type="video/mp4">
       </video>
     </div>
@@ -93,6 +108,7 @@
         <li class="name"><a href="https://moderninktattoos.com/taniascotttattoo">Tania Scott</a></li>
         <li class="name"><a href="https://moderninktattoos.com/inkedbyshawn">Shawn</a></li>
       </ol>
+      <p class="names__hint">Swipe for more artists</p>
       <aside class="preview" aria-live="polite">
         <div class="preview__frame" id="preview-frame">
           <img src="img/ice_liao_005.webp" width="960" height="1200" alt="Black and grey owl tattoo by Ice Liao">
@@ -111,23 +127,23 @@
     </div>
     <div class="grid-work">
       <figure class="w w--big reveal">
-        <img src="img/zamartattoos_005.webp" width="960" height="1200" loading="lazy" alt="Snarling tiger tattoo across a forearm">
+        <img src="img/zamartattoos_005.webp" srcset="img/sm/zamartattoos_005.webp 480w, img/zamartattoos_005.webp 960w" sizes="(max-width: 720px) 100vw, 50vw" width="960" height="1200" loading="lazy" alt="Snarling tiger tattoo across a forearm">
         <figcaption>Tiger, black and grey realism <span>Zamar</span></figcaption>
       </figure>
       <figure class="w reveal">
-        <img src="img/ice_liao_005.webp" width="960" height="1200" loading="lazy" alt="Owl head tattoo on an upper arm">
+        <img src="img/ice_liao_005.webp" srcset="img/sm/ice_liao_005.webp 480w, img/ice_liao_005.webp 960w" sizes="(max-width: 720px) 48vw, 25vw" width="960" height="1200" loading="lazy" alt="Owl head tattoo on an upper arm">
         <figcaption>Owl <span>Ice Liao</span></figcaption>
       </figure>
       <figure class="w reveal">
-        <img src="img/mtio_tattoo_008.webp" width="960" height="1200" loading="lazy" alt="Tall ship under full sail on a forearm">
+        <img src="img/mtio_tattoo_008.webp" srcset="img/sm/mtio_tattoo_008.webp 480w, img/mtio_tattoo_008.webp 960w" sizes="(max-width: 720px) 48vw, 25vw" width="960" height="1200" loading="lazy" alt="Tall ship under full sail on a forearm">
         <figcaption>Tall ship <span>M. Tio</span></figcaption>
       </figure>
       <figure class="w reveal">
-        <img src="img/ice_liao_028.webp" width="960" height="1200" loading="lazy" alt="Portrait of a small fluffy dog tattooed on an arm">
+        <img src="img/ice_liao_028.webp" srcset="img/sm/ice_liao_028.webp 480w, img/ice_liao_028.webp 960w" sizes="(max-width: 720px) 48vw, 25vw" width="960" height="1200" loading="lazy" alt="Portrait of a small fluffy dog tattooed on an arm">
         <figcaption>Pet portrait <span>Ice Liao</span></figcaption>
       </figure>
       <figure class="w reveal">
-        <img src="img/cieltattoos_034.webp" width="960" height="1200" loading="lazy" alt="Crane in flight over clouds with a red sun, in colour">
+        <img src="img/cieltattoos_034.webp" srcset="img/sm/cieltattoos_034.webp 480w, img/cieltattoos_034.webp 960w" sizes="(max-width: 720px) 48vw, 25vw" width="960" height="1200" loading="lazy" alt="Crane in flight over clouds with a red sun, in colour">
         <figcaption>Crane and red sun, colour <span>Ciel</span></figcaption>
       </figure>
       <figure class="w w--wide reveal">
@@ -135,15 +151,15 @@
         <figcaption>Zeus sleeve, black and grey realism <span>Modern Ink</span></figcaption>
       </figure>
       <figure class="w w--tall reveal">
-        <img src="img/miacustomink_003.webp" width="960" height="1200" loading="lazy" alt="Plague doctor in a top hat, illustrative black work">
+        <img src="img/miacustomink_003.webp" srcset="img/sm/miacustomink_003.webp 480w, img/miacustomink_003.webp 960w" sizes="(max-width: 720px) 48vw, 33vw" width="960" height="1200" loading="lazy" alt="Plague doctor in a top hat, illustrative black work">
         <figcaption>Plague doctor <span>Mia</span></figcaption>
       </figure>
       <figure class="w w--half reveal">
-        <img src="img/miacustomink_001.webp" width="960" height="1200" loading="lazy" alt="Ornamental back piece covering the full back">
+        <img src="img/miacustomink_001.webp" srcset="img/sm/miacustomink_001.webp 480w, img/miacustomink_001.webp 960w" sizes="(max-width: 720px) 48vw, 25vw" width="960" height="1200" loading="lazy" alt="Ornamental back piece covering the full back">
         <figcaption>Ornamental back piece <span>Mia</span></figcaption>
       </figure>
       <figure class="w w--half reveal">
-        <img src="img/crickink_002.webp" width="960" height="1200" loading="lazy" alt="Praying Mary with a rosary on an upper arm">
+        <img src="img/crickink_002.webp" srcset="img/sm/crickink_002.webp 480w, img/crickink_002.webp 960w" sizes="(max-width: 720px) 48vw, 25vw" width="960" height="1200" loading="lazy" alt="Praying Mary with a rosary on an upper arm">
         <figcaption>Praying Mary <span>C. Rick</span></figcaption>
       </figure>
     </div>
@@ -304,7 +320,7 @@
     <ul class="rows">
       <li class="row">Modern Ink Tattoos</li>
       <li class="row"><a href="https://maps.google.com/?q=Modern+Ink+Tattoos,+1177+Lakeshore+Rd+E,+Mississauga" rel="noopener">1177 Lakeshore Rd E</a></li>
-      <li class="row">Mississauga, ON L5E 1G1</li>
+      <li class="row">Mississauga L5E 1G1</li>
       <li class="row"><a href="tel:+19059903390">(905) 990-3390</a></li>
       <li class="row row--go"><a href="mailto:info@moderninktattoos.com?subject=Hello%20Modern%20Ink">Say hello <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg></span></a></li>
     </ul>
@@ -331,6 +347,6 @@
   <p class="foot__mark" aria-hidden="true"><span class="fit" data-fit data-fit-scale="1.08">Modern Ink</span></p>
 </footer>
 
-<script src="app.js?v=1" defer></script>
+<script src="app.js?v=2" defer></script>
 </body>
 </html>

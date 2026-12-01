@@ -11,7 +11,8 @@
       const cs = getComputedStyle(box);
       const avail = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
       el.style.fontSize = '100px';
-      const w = el.offsetWidth;
+      const stacked = el.closest('.hero__name') && matchMedia('(max-width: 720px)').matches;
+      const w = stacked ? el.firstElementChild.offsetWidth * 1.03 : el.offsetWidth;
       const scale = parseFloat(el.dataset.fitScale || '1');
       if (w > 0) el.style.fontSize = (100 * avail * 0.985 / w) * scale + 'px';
     });
@@ -22,18 +23,57 @@
 
   /* ---------- the frame inside the name: a new piece every few seconds ---------- */
   const slot = document.getElementById('slot');
-  const SLOT = ['zamartattoos_005', 'ice_liao_005', 'mtio_tattoo_011', 'miacustomink_003', 'ice_liao_028', 'crickink_002', 'cieltattoos_034', 'zamartattoos_001'];
-  if (slot && !reduce) {
+  const SLOT = ['ice_liao_005', 'zamartattoos_005', 'mtio_tattoo_011', 'miacustomink_003', 'ice_liao_028', 'crickink_002', 'cieltattoos_034', 'zamartattoos_001'];
+  function startSlot() {
     const imgs = [slot.querySelector('img')];
-    SLOT.slice(1).forEach((n) => { const im = new Image(); im.src = `img/${n}.webp`; im.alt = ''; im.width = 960; im.height = 1200; slot.appendChild(im); imgs.push(im); });
+    SLOT.slice(1).forEach((n) => { const im = new Image(); im.decoding = 'async'; im.src = `img/sm/${n}.webp`; im.alt = ''; im.width = 480; im.height = 600; slot.appendChild(im); imgs.push(im); });
     let k = 0;
     setInterval(() => {
       if (document.hidden) return;
+      const next = (k + 1) % imgs.length;
+      if (!imgs[next].complete) return;
       imgs[k].classList.remove('is-on');
-      k = (k + 1) % imgs.length;
+      k = next;
       imgs[k].classList.add('is-on');
     }, 2200);
   }
+  if (slot && !reduce) {
+    if (document.readyState === 'complete') setTimeout(startSlot, 600);
+    else addEventListener('load', () => setTimeout(startSlot, 600), { once: true });
+  }
+
+  /* ---------- the reel plays only while it is on screen, never on Save-Data ---------- */
+  const reelVideo = $('.reel__video');
+  const saveData = navigator.connection && navigator.connection.saveData;
+  if (reelVideo && !reduce && !saveData && 'IntersectionObserver' in window) {
+    new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) { const p = reelVideo.play(); if (p) p.catch(() => {}); } else reelVideo.pause();
+    }), { threshold: 0.2 }).observe(reelVideo);
+  }
+
+  /* ---------- phone menu ---------- */
+  const menuBtn = $('#menu-btn');
+  const sheet = $('#sheet');
+  function setMenu(open) {
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.textContent = open ? 'Close' : 'Menu';
+    document.documentElement.style.overflow = open ? 'hidden' : '';
+    if (open) {
+      sheet.hidden = false;
+      if (!reduce && sheet.animate) {
+        sheet.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
+        $$('a', sheet).forEach((a, i) => a.animate([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }],
+          { duration: 420, delay: 40 + i * 35, easing: 'cubic-bezier(.2,.7,.1,1)', fill: 'backwards' }));
+      }
+      $('a', sheet).focus({ preventScroll: true });
+    } else {
+      sheet.hidden = true;
+    }
+  }
+  menuBtn.addEventListener('click', () => setMenu(sheet.hidden));
+  sheet.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !sheet.hidden) { setMenu(false); menuBtn.focus(); } });
+  matchMedia('(max-width: 720px)').addEventListener?.('change', (m) => { if (!m.matches && !sheet.hidden) setMenu(false); });
 
   /* ---------- hero entrance ---------- */
   const hero = $('.hero');
@@ -120,7 +160,7 @@
   list.innerHTML = ARTISTS.map((a, i) => {
     const p = pieceFor(a);
     return `<li class="name" data-i="${i}">
-      <div class="name__pic"><img src="img/${p[0]}.webp" width="960" height="1200" loading="lazy" alt="${p[1]} by ${a.name}"></div>
+      <div class="name__pic"><img src="img/sm/${p[0]}.webp" srcset="img/sm/${p[0]}.webp 480w, img/${p[0]}.webp 960w" sizes="76vw" width="960" height="1200" loading="lazy" decoding="async" alt="${p[1]} by ${a.name}"></div>
       <button type="button" aria-describedby="st-${i}"><span>${a.name}</span><span class="styles" id="st-${i}">${styleText(a)}</span><span class="num">${a.work.length} pieces</span></button>
       <a class="name__book" href="#book" data-artist="${a.name}" hidden>Book with ${a.name} →</a>
     </li>`;
@@ -153,7 +193,7 @@
   }
   items.forEach((li, i) => {
     const b = $('button', li);
-    b.addEventListener('mouseenter', () => show(i));
+    b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(i); });
     b.addEventListener('focus', () => show(i));
     b.addEventListener('click', () => show(i, true));
   });
@@ -170,12 +210,16 @@
       if (match && first < 0) first = i;
       const p = pieceFor(a);
       const im = $('.name__pic img', li);
-      if (!im.src.endsWith(p[0] + '.webp')) { im.src = `img/${p[0]}.webp`; im.alt = `${p[1]} by ${a.name}`; }
+      if (!im.src.endsWith(p[0] + '.webp')) { im.srcset = `img/sm/${p[0]}.webp 480w, img/${p[0]}.webp 960w`; im.src = `img/sm/${p[0]}.webp`; im.alt = `${p[1]} by ${a.name}`; }
     });
+    if (phone.matches) list.scrollTo({ left: 0, behavior: reduce ? 'auto' : 'smooth' });
     const keep = s === 'all' || ARTISTS[active].styles.includes(s);
     show(keep ? active : first, true);
   }
-  $$('.chip').forEach((c) => c.addEventListener('click', () => setStyle(c.dataset.style)));
+  $$('.chip').forEach((c) => c.addEventListener('click', () => {
+    setStyle(c.dataset.style);
+    if (phone.matches) c.scrollIntoView({ inline: 'center', block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+  }));
   show(0, true);
 
   /* ---------- services poster: one open at a time ---------- */
