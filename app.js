@@ -43,12 +43,14 @@
   }
 
   /* ---------- the reel plays only while it is on screen, never on Save-Data ---------- */
-  const reelVideo = $('.reel__video');
+  const reelVideo = $('.hero__video');
   const saveData = navigator.connection && navigator.connection.saveData;
   if (reelVideo && !reduce && !saveData && 'IntersectionObserver' in window) {
-    new IntersectionObserver((es) => es.forEach((e) => {
+    const watch = () => new IntersectionObserver((es) => es.forEach((e) => {
       if (e.isIntersecting) { const p = reelVideo.play(); if (p) p.catch(() => {}); } else reelVideo.pause();
-    }), { threshold: 0.2 }).observe(reelVideo);
+    }), { threshold: 0.1 }).observe(reelVideo);
+    if (document.readyState === 'complete') setTimeout(watch, 300);
+    else addEventListener('load', () => setTimeout(watch, 300), { once: true });
   }
 
   /* ---------- phone menu ---------- */
@@ -82,8 +84,8 @@
   /* ---------- scroll: heavy wordmark, drifting reel, sticky bar ---------- */
   const heroName = $('.hero__name .fit');
   const footName = $('.foot__mark .fit');
-  const reelVid = $('.reel__video');
-  const reel = $('.reel');
+  const reelVid = $('.hero__video');
+  const reel = $('.hero__film');
   const bar = $('#bar');
   const foot = $('.foot');
   let ticking = false;
@@ -96,7 +98,7 @@
     heroName.style.transform = `translateY(${p * 14}%) scale(${1 - p * 0.07})`;
     const r = reel.getBoundingClientRect();
     const rp = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
-    reelVid.style.transform = `scale(${1.12 - rp * 0.1}) translateY(${(rp - 0.5) * -4}%)`;
+    reelVid.style.transform = `scale(${1.14 - rp * 0.12}) translateY(${rp * 6}%)`;
     const f = foot.getBoundingClientRect();
     const fp = Math.min(1, Math.max(0, (vh - f.top) / vh));
     footName.style.transform = `translateY(${(1 - fp) * 18}%) scale(${0.94 + fp * 0.06})`;
@@ -112,13 +114,13 @@
       barLinks.forEach((a) => a.classList.toggle('is-here', a.getAttribute('href') === '#' + e.target.id));
     });
   }, { rootMargin: '-45% 0px -50% 0px' });
-  ['artists', 'work', 'services', 'visit'].forEach((id) => { const s = document.getElementById(id); if (s) spy.observe(s); });
+  ['artists', 'work', 'services', 'faq', 'visit'].forEach((id) => { const s = document.getElementById(id); if (s) spy.observe(s); });
 
   /* ---------- reveal ---------- */
   const io = new IntersectionObserver((es) => {
     es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
   }, { rootMargin: '0px 0px -6% 0px', threshold: 0 });
-  $$('.reveal').forEach((el) => io.observe(el));
+  $$('.reveal, .years').forEach((el) => io.observe(el));
 
   /* ---------- artists: the live thing ---------- */
   const STYLE = { realism: 'Realism', bng: 'Black and grey', fine: 'Fine line', illus: 'Illustrative', pets: 'Pet portraits', colour: 'Colour' };
@@ -170,12 +172,36 @@
   function syncPhone() { items.forEach((li) => { $('.name__book', li).hidden = !phone.matches; }); }
   syncPhone(); phone.addEventListener?.('change', syncPhone);
 
+  let cycle = 0, cycleTimer = 0, hoverFrame = false;
+  function piecesFor(a) {
+    const m = a.work.filter((w) => style === 'all' || w[2].includes(style));
+    return m.length ? m : a.work;
+  }
+  function startCycle() {
+    clearInterval(cycleTimer);
+    if (reduce || phone.matches) return;
+    cycleTimer = setInterval(() => {
+      if (document.hidden || hoverFrame) return;
+      const r = frame.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight) return;
+      const list2 = piecesFor(ARTISTS[active]);
+      if (list2.length < 2) return;
+      cycle = (cycle + 1) % list2.length;
+      paint(ARTISTS[active], list2[cycle]);
+    }, 2600);
+  }
+  frame.addEventListener('pointerenter', () => { hoverFrame = true; });
+  frame.addEventListener('pointerleave', () => { hoverFrame = false; });
   function show(i, force) {
     if (i === active && !force) return;
     active = i;
+    cycle = 0;
     const a = ARTISTS[i];
-    const p = pieceFor(a);
     items.forEach((li, j) => li.classList.toggle('is-active', j === i));
+    paint(a, pieceFor(a));
+    startCycle();
+  }
+  function paint(a, p) {
     const old = $('img', frame);
     const img = new Image();
     img.width = 960; img.height = 1200; img.src = `img/${p[0]}.webp`; img.alt = `${p[1]} by ${a.name}`;
@@ -190,6 +216,7 @@
     cap.textContent = `${p[1]}, ${label} by ${a.name}`;
     bookBtn.textContent = `Book with ${a.name}`;
     bookBtn.dataset.artist = a.name;
+    $$('img', frame).slice(0, -2).forEach((im) => im.remove());
   }
   items.forEach((li, i) => {
     const b = $('button', li);
@@ -221,6 +248,115 @@
     if (phone.matches) c.scrollIntoView({ inline: 'center', block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
   }));
   show(0, true);
+
+  /* ---------- recent work: 24 more behind a button ---------- */
+  const more = $('#more-work');
+  const moreBtn = $('#more-btn');
+  more.hidden = true;
+  moreBtn.setAttribute('aria-expanded', 'false');
+  moreBtn.addEventListener('click', () => {
+    more.hidden = false;
+    moreBtn.closest('.work__more').hidden = true;
+    $$('.reveal', more).forEach((el, i) => { el.style.transitionDelay = (i % 4) * 70 + 'ms'; io.observe(el); });
+    const first = $('.w__link', more);
+    if (first) first.focus({ preventScroll: true });
+  });
+
+  /* ---------- the viewer: tap a piece, swipe or use the arrow keys ---------- */
+  const tiles = $$('.w');
+  const lb = $('#lb');
+  const lbImg = $('#lb-img');
+  const lbTitle = $('#lb-title');
+  const lbBy = $('#lb-by');
+  const lbBook = $('#lb-book');
+  let at = 0;
+  function fill(i) {
+    at = (i + tiles.length) % tiles.length;
+    const t = tiles[at];
+    const link = $('.w__link', t);
+    const thumb = $('img', t);
+    lbImg.src = thumb.currentSrc || thumb.src;
+    lbImg.alt = thumb.alt;
+    const full = new Image();
+    full.src = link.getAttribute('href');
+    const want = at;
+    full.decode ? full.decode().then(() => { if (at === want) lbImg.src = full.src; }, () => {}) : (full.onload = () => { if (at === want) lbImg.src = full.src; });
+    lbTitle.textContent = t.dataset.title;
+    const artist = t.dataset.artist;
+    lbBy.textContent = `${t.dataset.style}${artist ? ' by ' + artist : ''}`;
+    lbBook.textContent = artist ? `Book with ${artist}` : 'Book a consult';
+    lbBook.dataset.artist = artist || 'Whoever suits it best';
+  }
+  function shown(img) {
+    const r = img.getBoundingClientRect();
+    const nw = img.naturalWidth || 4, nh = img.naturalHeight || 5;
+    const k = Math.min(r.width / nw, r.height / nh);
+    const w = nw * k, h = nh * k;
+    return { left: r.left + (r.width - w) / 2, top: r.top + (r.height - h) / 2, width: w, height: h };
+  }
+  function openLb(i) {
+    const from = $('img', tiles[i]);
+    fill(i);
+    document.documentElement.style.overflow = 'hidden';
+    lb.showModal();
+    if (reduce || !lbImg.animate) return;
+    const r0 = from.getBoundingClientRect();
+    requestAnimationFrame(() => {
+      const r1 = shown(lbImg);
+      if (!r1.width) return;
+      const k = r0.height / r1.height;
+      const dx = (r0.left + r0.width / 2) - (r1.left + r1.width / 2);
+      const dy = (r0.top + r0.height / 2) - (r1.top + r1.height / 2);
+      lbImg.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${k})` }, { transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.2,.7,.1,1)' });
+      $('.lb__bar', lb).animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 160, easing: 'cubic-bezier(.2,.7,.1,1)', fill: 'backwards' });
+      lb.animate([{ backgroundColor: 'rgba(11,11,10,0)' }, { backgroundColor: 'rgba(11,11,10,1)' }], { duration: 300, easing: 'ease-out' });
+    });
+  }
+  function closeLb() {
+    if (!lb.open) return;
+    const t = tiles[at];
+    const to = $('img', t).getBoundingClientRect();
+    const visible = to.bottom > 0 && to.top < innerHeight && to.width > 0;
+    const done = () => { lb.close(); document.documentElement.style.overflow = ''; };
+    if (reduce || !lbImg.animate || !visible) { done(); return; }
+    const r1 = shown(lbImg);
+    const k = to.height / r1.height;
+    const dx = (to.left + to.width / 2) - (r1.left + r1.width / 2);
+    const dy = (to.top + to.height / 2) - (r1.top + r1.height / 2);
+    $('.lb__bar', lb).animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' });
+    lb.animate([{ backgroundColor: 'rgba(11,11,10,1)' }, { backgroundColor: 'rgba(11,11,10,0)' }], { duration: 380, fill: 'forwards' });
+    const an = lbImg.animate([{ transform: 'none' }, { transform: `translate(${dx}px, ${dy}px) scale(${k})` }], { duration: 400, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+    an.onfinish = () => { done(); lb.getAnimations().forEach((a) => a.cancel()); $('.lb__bar', lb).getAnimations().forEach((a) => a.cancel()); an.cancel(); };
+  }
+  function step(dir) {
+    fill(at + dir);
+    if (!reduce && lbImg.animate) lbImg.animate([{ opacity: 0, transform: `translateX(${dir * 40}px)` }, { opacity: 1, transform: 'none' }], { duration: 360, easing: 'cubic-bezier(.2,.7,.1,1)' });
+  }
+  tiles.forEach((t, i) => {
+    $('.w__link', t).addEventListener('click', (e) => { e.preventDefault(); openLb(i); });
+  });
+  $$('.lb__btn[data-dir]').forEach((b) => b.addEventListener('click', () => step(+b.dataset.dir)));
+  $('#lb-close').addEventListener('click', closeLb);
+  lb.addEventListener('cancel', (e) => { e.preventDefault(); closeLb(); });
+  lb.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+  });
+  lbBook.addEventListener('click', () => { lb.close(); document.documentElement.style.overflow = ''; });
+  const stage = $('#lb-stage');
+  let sx = null, sy = 0;
+  stage.addEventListener('pointerdown', (e) => { sx = e.clientX; sy = e.clientY; });
+  stage.addEventListener('pointerup', (e) => {
+    if (sx === null) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    sx = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
+    else if (Math.abs(dx) < 8 && Math.abs(dy) < 8) {
+      const r = shown(lbImg);
+      const inside = e.clientX >= r.left && e.clientX <= r.left + r.width && e.clientY >= r.top && e.clientY <= r.top + r.height;
+      if (!inside) closeLb();
+    }
+  });
 
   /* ---------- services poster: one open at a time ---------- */
   const svcs = $$('.svc');
