@@ -432,3 +432,33 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 
 @media (min-width: 1025px) { .foot { min-height: clamp(560px, 82svh, 880px); } }
+
+
+/* ---------- button options (preview: index.html?btn=red|gold|lime|stamp) ---------- */
+.stamp { display: none; }
+:root[data-btn="red"]  { --accent: #c8102e; --accent-ink: #f4f1ec; --accent-hover: #a50d26; }
+:root[data-btn="gold"] { --accent: #d4a64a; --accent-ink: #0b0b0a; --accent-hover: #e2b85f; }
+:root[data-btn="lime"] { --accent: #d4ff3a; --accent-ink: #0b0b0a; --accent-hover: #e2ff74; }
+:root[data-btn="red"] .btn--accent, :root[data-btn="gold"] .btn--accent, :root[data-btn="lime"] .btn--accent { font-weight: 500; }
+:root[data-btn="red"] .btn--accent::after, :root[data-btn="gold"] .btn--accent::after, :root[data-btn="lime"] .btn--accent::after {
+  content: ""; width: 1.1em; height: 1.1em; background: currentColor; flex: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6' fill='none' stroke='black' stroke-width='2.4'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6' fill='none' stroke='black' stroke-width='2.4'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: transform .35s var(--ease);
+}
+:root[data-btn] .btn--accent:hover::after { transform: translateX(5px); }
+:root[data-btn="red"] .hero__cta, :root[data-btn="gold"] .hero__cta, :root[data-btn="lime"] .hero__cta { min-height: 60px; padding: 0 30px; font-size: 1.0625rem; }
+
+/* spinning stamp */
+:root[data-btn="stamp"] .hero__cta { display: none; }
+:root[data-btn="stamp"] .stamp { position: relative; display: inline-grid; place-items: center; width: 132px; height: 132px; color: var(--ink); text-decoration: none; }
+.stamp__ring { position: absolute; inset: 0; width: 100%; height: 100%; animation: stamp-spin 14s linear infinite; }
+.stamp__ring text { fill: currentColor; font-size: 11.5px; font-weight: 500; letter-spacing: .12em; }
+.stamp__core { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--ink); color: var(--bg); transition: transform .45s var(--ease); }
+.stamp:hover .stamp__core { transform: scale(1.12) rotate(-12deg); }
+.stamp:hover .stamp__ring { animation-duration: 5s; }
+.stamp:active .stamp__core { transform: scale(.94); }
+@keyframes stamp-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .stamp__ring { animation: none; } }
+.btn { white-space: nowrap; }
+@media (max-width: 720px) { :root[data-btn] .btn--sm::after { display: none; } }

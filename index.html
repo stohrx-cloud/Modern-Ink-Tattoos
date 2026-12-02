@@ -16,8 +16,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400;500;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=6">
-<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="styles.css?v=7">
+<script>document.documentElement.classList.add('js');try{var b=new URLSearchParams(location.search).get('btn');if(/^(red|gold|lime|stamp)$/.test(b))document.documentElement.dataset.btn=b;}catch(e){}</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"TattooParlor","name":"Modern Ink Tattoos","telephone":"+1-905-990-3390","email":"info@moderninktattoos.com","url":"https://moderninktattoos.com/","address":{"@type":"PostalAddress","streetAddress":"1177 Lakeshore Road East","addressLocality":"Mississauga","addressRegion":"ON","postalCode":"L5E 1G1","addressCountry":"CA"},"sameAs":["https://www.instagram.com/moderninktattoos/"]}
 </script>
@@ -57,7 +57,11 @@
     <div class="hero__top">
       <div class="hero__intro">
         <p class="hero__lede">Award-winning tattoo studio in Mississauga.</p>
-        <a class="btn btn--accent" href="#book">Book a consult</a>
+        <a class="btn btn--accent hero__cta" href="#book">Book a consult</a>
+        <a class="stamp" href="#book" aria-label="Book a consult">
+          <svg class="stamp__ring" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="stamp-path" d="M60,60 m-47,0 a47,47 0 1,1 94,0 a47,47 0 1,1 -94,0"/></defs><text><textPath href="#stamp-path" textLength="292" lengthAdjust="spacing">BOOK A CONSULT &#8226; BOOK A CONSULT &#8226; </textPath></text></svg>
+          <span class="stamp__core" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg></span>
+        </a>
       </div>
       <div class="hero__meta">
         <nav class="hero__nav" aria-label="Main">
