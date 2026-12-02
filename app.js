@@ -37,7 +37,7 @@
       imgs[k].classList.add('is-on');
     }, 2200);
   }
-  if (slot && !reduce) {
+  if (slot && !reduce && !matchMedia('(max-width: 720px)').matches) {
     if (document.readyState === 'complete') setTimeout(startSlot, 600);
     else addEventListener('load', () => setTimeout(startSlot, 600), { once: true });
   }

@@ -337,7 +337,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .hero__name .fit { display: flex; flex-wrap: wrap; align-items: baseline; white-space: normal; padding-right: 0; row-gap: .07em; transform-origin: 0 0; }
   .hero__name .fit > span:first-child { margin-right: 100%; }
   .hero__name .fit > span:last-child { order: 2; }
-  .slot { order: 3; flex: 1; width: auto; height: .7em; margin: 0 0 0 .07em; }
+  .slot { display: none; }
   .hero__top { display: block; padding: 22px var(--m) 0; }
   .hero__intro { max-width: none; }
   .hero__lede { font-size: 1.125rem; }
