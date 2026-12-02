@@ -163,7 +163,7 @@
     const p = pieceFor(a);
     return `<li class="name" data-i="${i}">
       <div class="name__pic"><img src="img/sm/${p[0]}.webp" srcset="img/sm/${p[0]}.webp 480w, img/${p[0]}.webp 960w" sizes="76vw" width="960" height="1200" loading="lazy" decoding="async" alt="${p[1]} by ${a.name}"></div>
-      <button type="button" aria-describedby="st-${i}"><span>${a.name}</span><span class="styles" id="st-${i}">${styleText(a)}</span><span class="num">${a.work.length} pieces</span></button>
+      <button type="button" aria-describedby="st-${i}"><span>${a.name}</span><span class="styles" id="st-${i}">${styleText(a)}</span></button>
       <a class="name__book" href="#book" data-artist="${a.name}" hidden>Book with ${a.name} →</a>
     </li>`;
   }).join('');
@@ -212,8 +212,7 @@
       if (old) { old.classList.add('is-leaving'); setTimeout(() => old.remove(), 450); }
     };
     img.decode ? img.decode().then(swap, swap) : (img.onload = swap);
-    const label = p[2].includes(style) ? STYLE[style].toLowerCase() : p[2].map((s) => STYLE[s].toLowerCase()).join(' and ');
-    cap.textContent = `${p[1]}, ${label} by ${a.name}`;
+    cap.textContent = `${p[1]} by ${a.name}`;
     bookBtn.textContent = `Book with ${a.name}`;
     bookBtn.dataset.artist = a.name;
     $$('img', frame).slice(0, -2).forEach((im) => im.remove());
@@ -283,7 +282,7 @@
     full.decode ? full.decode().then(() => { if (at === want) lbImg.src = full.src; }, () => {}) : (full.onload = () => { if (at === want) lbImg.src = full.src; });
     lbTitle.textContent = t.dataset.title;
     const artist = t.dataset.artist;
-    lbBy.textContent = `${t.dataset.style}${artist ? ' by ' + artist : ''}`;
+    lbBy.textContent = artist || 'Modern Ink';
     lbBook.textContent = artist ? `Book with ${artist}` : 'Book a consult';
     lbBook.dataset.artist = artist || 'Whoever suits it best';
   }
@@ -416,7 +415,7 @@
     const subject = `${d.service} inquiry from ${d.name}`;
     const body = [
       `Name: ${d.name}`, `Email: ${d.email}`, `Looking for: ${d.service}`, `Artist: ${d.artist}`,
-      `Placement: ${d.placement || 'Not sure yet'}`, `Size: ${d.size}`, '', 'Idea:', d.idea || '(I will describe it at the consult)', '',
+      '', 'Idea:', d.idea || '(I will describe it at the consult)', '',
       'Reference photos attached.',
     ].join('\n');
     location.href = `mailto:info@moderninktattoos.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
